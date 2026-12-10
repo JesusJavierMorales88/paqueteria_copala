@@ -1,5 +1,5 @@
 <?php
-
+date_default_timezone_set('America/Mexico_City');
 // 1. PRIMERO CARGAMOS COMPOSER
 require_once __DIR__ . '/../vendor/autoload.php';
 /*if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
