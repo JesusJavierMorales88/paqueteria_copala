@@ -3,18 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <title>Seguimiento de Paquetería</title>
-<link rel="stylesheet" href="/seguimiento-paquetes-copala/public/css/styles.css">
-
-<link rel="icon" type="image/png" sizes="70x70" href="img/jt.png">
- </head>
+<link rel="stylesheet" href="css/styles.css">
+</head>
 <body>
 
 <header>
-  <h1>📦 Seguimiento de Paquetería COPALA</h1>
+  <h1>📦 Seguimiento de Paquetería</h1>
   <div class="acciones">
     <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" hidden>
     <button id="btnImportar" class="btn">📤 Importar Excel</button>
-    <button id="btnCerrarDia" class="btn btn-warn">🔒 Cerrar día</button>
+    <button id="btnCerrarDia" class="btn btn-warn">🔒 Cerrar día (A Almacén)</button>
   </div>
 </header>
 
@@ -22,56 +20,36 @@
   <input type="text" id="inputBuscar" placeholder="Buscar por nombre...">
 </section>
 
-<!-- <section class="buscador" style="display:flex; gap:10px; align-items:center;">
-  <select id="selectPaqueteria" class="form-select" style="padding:10px; border-radius:6px; border:1px solid #ccc;">
-    <option value="todas">Todas las paqueterías</option>
-    <option value="Marquelia">Marquelia</option>
-    <option value="Copala">Copala</option>
-  </select>
-
-  <input type="text" id="inputBuscar" placeholder="Buscar por nombre..." style="flex:1;">
-</section> -->
-<!-- Nuevo dasboard se agrega contador de rezagados -->
+<!-- CONTADORES -->
 <section class="dashboard">
   <div class="card card-pendiente">
     <span class="card-title">Por entregar hoy</span>
     <span class="card-value" id="contadorPendientes">0</span>
   </div>
   <div class="card card-entregado">
-    <span class="card-title">Entregados hoy (Lista del día)</span>
+    <span class="card-title">Entregados hoy</span>
     <span class="card-value" id="contadorEntregadosHoy">0</span>
   </div>
-  <!-- coloqué un display none para ocultar los rezagados de que se estan entregando 05/12/2026 -->
-  <div class="card card-entregado" style="display: none; background:#ccfbf1; color:#0f766e; border-color:#99f6e4;">
+  <div class="card card-entregado" style="background:#ccfbf1; color:#0f766e; border-color:#99f6e4;">
     <span class="card-title">Rezagos entregados hoy</span>
     <span class="card-value" id="contadorRezagosEntregados">0</span>
   </div>
+  <div class="card" style="background:#f3e8ff; color:#6b21a8; border: 1px solid #d8b4fe;">
+    <span class="card-title">Guardados</span>
+    <span class="card-value" id="contadorGuardados">0</span>
+  </div>
   <div class="card card-rezago">
-    <span class="card-title">En rezago (Pendientes)</span>
-    <span class="card-value" id="contadorRezagos">0</span>
+    <span class="card-title">En Almacén</span>
+    <span class="card-value" id="contadorAlmacen">0</span>
   </div>
 </section>
-<!-- agregando contador de p dasboard -->
- 
-<!-- <section class="dashboard">
-  <div class="card card-pendiente">
-    <span class="card-title">Por entregar hoy</span>
-    <span class="card-value" id="contadorPendientes">0</span>
-  </div>
-  <div class="card card-entregado">
-    <span class="card-title">Entregados hoy</span>
-    <span class="card-value" id="contadorEntregados">0</span>
-  </div>
-  <div class="card card-rezago">
-    <span class="card-title">En rezago</span>
-    <span class="card-value" id="contadorRezagos">0</span>
-  </div>
-</section> -->
 
+<!-- PESTAÑAS -->
 <nav class="tabs">
   <button class="tab active" data-estado="pendiente">Pendientes hoy</button>
   <button class="tab" data-estado="entregado">Entregados</button>
-  <button class="tab" data-estado="rezago">Rezagos</button>
+  <button class="tab" data-estado="guardado">Guardados</button>
+  <button class="tab" data-estado="rezago">Almacén</button>
 </nav>
 
 <main>
@@ -88,28 +66,26 @@
   <div id="resultadosBusqueda"></div>
 </main>
 
-<!-- Modal de entrega -->
+<!-- MODAL DE ENTREGA -->
 <div id="modalEntrega" class="modal hidden">
   <div class="modal-content">
     <h2>Entregar paquete</h2>
     <p><strong>Folio:</strong> <span id="mFolio"></span></p>
     <p><strong>Nombre:</strong> <span id="mNombre"></span></p>
-    <!-- Comenzamos para que se agrege a rezago -->
     <div class="fecha-grande">
       <div>Fecha de registro</div>
       <div id="mFecha" class="fecha-valor"></div>
     </div>
+    
     <div style="margin-bottom: 15px; padding: 10px; background: #f9fafb; border-radius: 6px;">
       <label style="font-weight: bold; margin-bottom: 8px; display: block;">Tipo de entrega:</label>
       <label style="margin-right: 15px; font-weight: normal; cursor: pointer;">
         <input type="radio" name="tipoEntrega" value="presencial" checked> Presencial (se lo llevó)
       </label>
       <label style="font-weight: normal; cursor: pointer;">
-        <input type="radio" name="tipoEntrega" value="simbólica"> Simbólica (sigue en almacén)
+        <input type="radio" name="tipoEntrega" value="simbólica"> Simbólica (se guarda)
       </label>
     </div>
-
-<!--  -->
 
     <label>Escanear guía (opcional):</label>
     <input type="text" id="mGuia" placeholder="Escanea aquí..." autocomplete="off">
@@ -120,6 +96,6 @@
   </div>
 </div>
 
-<script src="/seguimiento-paquetes-copala/public/js/app.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

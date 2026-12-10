@@ -4,6 +4,8 @@ require_once __DIR__ . '/../helpers/response.php';
 
 class EntregaController
 {
+    // En app/controllers/EntregaController.php
+
     public function entregar(): void
     {
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
@@ -13,19 +15,15 @@ class EntregaController
 
         if ($id <= 0) jsonError('ID inválido');
 
-        $stmt = db()->prepare(
-            "SELECT id, estado FROM paquetes WHERE id = :id"
-        );
+        $stmt = db()->prepare("SELECT id, estado FROM paquetes WHERE id = :id");
         $stmt->execute([':id' => $id]);
         $p = $stmt->fetch();
         
         if (!$p) jsonError('Paquete no encontrado', 404);
         if ($p['estado'] === 'entregado') jsonError('Este paquete ya fue entregado');
 
-        // LÓGICA: Si es simbólica, se va a rezago. Si es presencial, a entregado.
-        $nuevoEstado = ($tipoEntrega === 'simbólica') ? 'rezago' : 'entregado';
-        
-        // Si es simbólica, no guardamos fecha de entrega real, pero sí la guía (si es que la trae)
+        // LÓGICA: Si es simbólica, ahora es 'guardado'
+        $nuevoEstado = ($tipoEntrega === 'simbólica') ? 'guardado' : 'entregado';
         $fechaEntrega = ($tipoEntrega === 'simbólica') ? null : date('Y-m-d H:i:s');
 
         $upd = db()->prepare(
@@ -46,7 +44,6 @@ class EntregaController
         
         jsonOk(['id' => $id, 'estado_asignado' => $nuevoEstado]);
     }
-
     /*
     public function entregar(): void
     {
