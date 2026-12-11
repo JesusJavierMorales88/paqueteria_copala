@@ -1,6 +1,5 @@
 // IMPORTANTE: Ajusta esta ruta según tu entorno (local u hosting)
 const API = '/seguimiento-paquetes-copala/public/api'; 
-
 let estadoActual = 'pendiente';
 let paqueteSeleccionado = null;
 
@@ -86,9 +85,12 @@ function filaHTML(r) {
     botones = `<button class="btn btn-ok" data-entregar="${r.id}">Entregar</button>`;
   }
 
+  // Aquí mostramos la guía debajo del nombre si es que existe
+  const nombreTd = `${r.nombre} ${r.guia_entrega ? `<br><small style="color:#666;">Guía: ${r.guia_entrega}</small>` : ''}`;
+
   return `<tr class="${r.estado}">
     <td>${r.folio}</td>
-    <td>${r.nombre}</td>
+    <td>${nombreTd}</td>
     <td>${r.telefono || ''}</td>
     <td>${fmtFecha(r.fecha_registro)}</td>
     <td>${antig}</td>
@@ -159,7 +161,7 @@ inputBuscar.addEventListener('input', () => {
         <div style="padding:12px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; background:#fff;">
           <div>
             <strong>${r.nombre}</strong> <small>(${estadoVisual})</small><br>
-            <small style="color:#666;">Folio ${r.folio} · ${fmtFecha(r.fecha_registro)}</small>
+            <small style="color:#666;">Folio ${r.folio} · ${fmtFecha(r.fecha_registro)} ${r.guia_entrega ? '· Guía: '+r.guia_entrega : ''}</small>
           </div>
           <div>
             ${r.estado === 'pendiente' 
@@ -202,7 +204,10 @@ function abrirModal(id, rows) {
   document.getElementById('mFolio').textContent = p.folio;
   document.getElementById('mNombre').textContent = p.nombre;
   document.getElementById('mFecha').textContent = fmtFecha(p.fecha_registro);
-  document.getElementById('mGuia').value = '';
+  
+  // AUTO-RELLENAR LA GUÍA SI YA VIENE EN EL EXCEL
+  document.getElementById('mGuia').value = p.guia_entrega || '';
+  
   document.getElementById('modalEntrega').classList.remove('hidden');
   setTimeout(() => document.getElementById('mGuia').focus(), 100);
 }
