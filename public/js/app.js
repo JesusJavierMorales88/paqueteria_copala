@@ -1,4 +1,5 @@
-const API = '/seguimiento-paquetes-copala/public/api'; // Ajusta tu ruta si es diferente
+// IMPORTANTE: Ajusta esta ruta según tu entorno (local u hosting)
+const API = '/seguimiento-paquetes-copala/public/api'; 
 
 let estadoActual = 'pendiente';
 let paqueteSeleccionado = null;
@@ -79,7 +80,7 @@ function filaHTML(r) {
   if (r.estado === 'pendiente') {
     botones = `
       <button class="btn btn-ok" data-entregar="${r.id}">Entregar</button>
-      <button class="btn" style="background:#d97706; margin-left:5px;" data-guardar="${r.id}">Guardar</button>
+      <button class="btn" style="background:#d97706; margin-left:5px;" data-guardar="${r.id}">Resguardar</button>
     `;
   } else if (r.estado === 'rezago' || r.estado === 'guardado') {
     botones = `<button class="btn btn-ok" data-entregar="${r.id}">Entregar</button>`;
@@ -97,7 +98,7 @@ function filaHTML(r) {
 }
 
 async function guardarPaquete(id) {
-  if (!confirm('¿Mandar este paquete a la bandeja de Guardados?')) return;
+  if (!confirm('¿Mandar este paquete a la bandeja de Resguardo?')) return;
   try {
     await apiFetch(`${API}/entregar`, {
       method: 'POST',
@@ -147,23 +148,30 @@ inputBuscar.addEventListener('input', () => {
         return;
       }
 
-      contResultados.innerHTML = '<h3 style="padding:10px; margin:0; border-bottom:1px solid #ccc;">Resultados</h3>' + rows.map(r => `
+      contResultados.innerHTML = '<h3 style="padding:10px; margin:0; border-bottom:1px solid #ccc;">Resultados</h3>' + rows.map(r => {
+        
+        let estadoVisual = r.estado;
+        if (r.estado === 'rezago') estadoVisual = 'En Almacén';
+        if (r.estado === 'guardado') estadoVisual = 'En Resguardo';
+        if (r.estado === 'pendiente') estadoVisual = 'En Ruta';
+
+        return `
         <div style="padding:12px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; background:#fff;">
           <div>
-            <strong>${r.nombre}</strong> <small>(${r.estado})</small><br>
+            <strong>${r.nombre}</strong> <small>(${estadoVisual})</small><br>
             <small style="color:#666;">Folio ${r.folio} · ${fmtFecha(r.fecha_registro)}</small>
           </div>
           <div>
             ${r.estado === 'pendiente' 
               ? `<button class="btn btn-ok" data-entregar="${r.id}">Entregar</button>
-                 <button class="btn" style="background:#d97706; margin-left:5px;" data-guardar="${r.id}">Guardar</button>` 
+                 <button class="btn" style="background:#d97706; margin-left:5px;" data-guardar="${r.id}">Resguardar</button>` 
               : (r.estado === 'rezago' || r.estado === 'guardado'
                   ? `<button class="btn btn-ok" data-entregar="${r.id}">Entregar</button>`
                   : `<span style="color:#059669; font-size:0.85rem; font-weight:bold;">✅ Entregado</span>`)
             }
           </div>
         </div>
-      `).join('');
+      `}).join('');
 
       contResultados.querySelectorAll('[data-entregar]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -259,7 +267,7 @@ document.getElementById('fileExcel').addEventListener('change', async (e) => {
 
 // ===== Cerrar día =====
 document.getElementById('btnCerrarDia').addEventListener('click', async () => {
-  if (!confirm('¿Cerrar el día? Los pendientes que no se entregaron pasarán a la bandeja de Almacén.')) return;
+  if (!confirm('¿Cerrar el día? Los pendientes de Ruta pasarán a Almacén.')) return;
   try {
     const r = await apiFetch(`${API}/cerrar-dia`, { method: 'POST' });
     alert(`Día cerrado. Paquetes movidos a Almacén: ${r.movidos}`);
@@ -279,13 +287,15 @@ async function actualizarContadores() {
 
     const hoyStr = new Date().toLocaleDateString('fr-CA');
 
-    const contEntHoy = entregados.filter(p => p.fecha_entrega && p.fecha_entrega.startsWith(hoyStr) && p.fecha_registro === hoyStr).length;
-    const contEntRezagoHoy = entregados.filter(p => p.fecha_entrega && p.fecha_entrega.startsWith(hoyStr) && p.fecha_registro < hoyStr).length;
+    // Solo contamos como "Entregados" los que eran de la ruta de HOY
+    const contEntregadosHoy = entregados.filter(p => 
+      p.fecha_entrega && p.fecha_entrega.startsWith(hoyStr) && 
+      p.fecha_registro === hoyStr
+    ).length;
 
-    document.getElementById('contadorPendientes').textContent = pendientes.length;
-    document.getElementById('contadorEntregadosHoy').textContent = contEntHoy;
-    document.getElementById('contadorRezagosEntregados').textContent = contEntRezagoHoy;
-    document.getElementById('contadorGuardados').textContent = guardados.length;
+    document.getElementById('contadorRuta').textContent = pendientes.length;
+    document.getElementById('contadorEntregados').textContent = contEntregadosHoy;
+    document.getElementById('contadorResguardo').textContent = guardados.length;
     document.getElementById('contadorAlmacen').textContent = rezagos.length;
 
   } catch (e) {

@@ -2,17 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Seguimiento de Paquetería</title>
+<title>COPALA</title>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
 <header>
-  <h1>📦 Seguimiento de Paquetería</h1>
+  <h1>📦 Seguimiento de Paquetería COPALA</h1>
   <div class="acciones">
     <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" hidden>
     <button id="btnImportar" class="btn">📤 Importar Excel</button>
-    <button id="btnCerrarDia" class="btn btn-warn">🔒 Cerrar día (A Almacén)</button>
+    <button id="btnCerrarDia" class="btn btn-warn">🔒 Cerrar día</button>
   </div>
 </header>
 
@@ -20,35 +20,31 @@
   <input type="text" id="inputBuscar" placeholder="Buscar por nombre...">
 </section>
 
-<!-- CONTADORES -->
+<!-- LAS 4 CARDS -->
 <section class="dashboard">
   <div class="card card-pendiente">
-    <span class="card-title">Por entregar hoy</span>
-    <span class="card-value" id="contadorPendientes">0</span>
+    <span class="card-title">Ruta</span>
+    <span class="card-value" id="contadorRuta">0</span>
   </div>
   <div class="card card-entregado">
-    <span class="card-title">Entregados hoy</span>
-    <span class="card-value" id="contadorEntregadosHoy">0</span>
-  </div>
-  <div class="card card-entregado" style="background:#ccfbf1; color:#0f766e; border-color:#99f6e4;">
-    <span class="card-title">Rezagos entregados hoy</span>
-    <span class="card-value" id="contadorRezagosEntregados">0</span>
+    <span class="card-title">Entregados</span>
+    <span class="card-value" id="contadorEntregados">0</span>
   </div>
   <div class="card" style="background:#f3e8ff; color:#6b21a8; border: 1px solid #d8b4fe;">
-    <span class="card-title">Guardados</span>
-    <span class="card-value" id="contadorGuardados">0</span>
+    <span class="card-title">Resguardo</span>
+    <span class="card-value" id="contadorResguardo">0</span>
   </div>
   <div class="card card-rezago">
-    <span class="card-title">En Almacén</span>
+    <span class="card-title">Almacén</span>
     <span class="card-value" id="contadorAlmacen">0</span>
   </div>
 </section>
 
-<!-- PESTAÑAS -->
+<!-- LAS 4 PESTAÑAS -->
 <nav class="tabs">
-  <button class="tab active" data-estado="pendiente">Pendientes hoy</button>
+  <button class="tab active" data-estado="pendiente">Ruta</button>
   <button class="tab" data-estado="entregado">Entregados</button>
-  <button class="tab" data-estado="guardado">Guardados</button>
+  <button class="tab" data-estado="guardado">Resguardo</button>
   <button class="tab" data-estado="rezago">Almacén</button>
 </nav>
 
@@ -83,7 +79,7 @@
         <input type="radio" name="tipoEntrega" value="presencial" checked> Presencial (se lo llevó)
       </label>
       <label style="font-weight: normal; cursor: pointer;">
-        <input type="radio" name="tipoEntrega" value="simbólica"> Simbólica (se guarda)
+        <input type="radio" name="tipoEntrega" value="simbólica"> Simbólica (a Resguardo)
       </label>
     </div>
 
